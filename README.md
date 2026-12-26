@@ -39,16 +39,6 @@ honest split:
 | `api.php` blind SSRF through `analyzeImage` / `PicUrl` (a different endpoint) | xq17, *微擎最新版前台某处无回显SSRF漏洞*, 2021-08-04 | nothing in this repository |
 | `cloud/dock?do=download` reaches `file_put_contents(IA_ROOT.$path, $file)` once `md5(md5(file) . path . token) === sign`; the author states the only missing piece is *"只需要获取拿到 token 值即可"* | Joseph, *微擎sql注入到getshell*, 90sec, 2020-01-16 | **WE7-1**: the unauthenticated `do=callback` branch lets an attacker **set** that token, which removes the "obtain a token first" precondition |
 
-What that means for a CVE submission, stated plainly:
-
-* **WE7-2 is not submitted.** The original SSRF is prior art; a submission would be closed as a duplicate.
-* **WE7-7 is the submission for this endpoint**, and it is scoped to 2.9.13, the release that introduced the allow-list.
-* **WE7-1 is submitted on the `callback` step**, and its description says up front that the arbitrary-write primitive was published in 2020.
-* **WE7-3 is not submitted on its own** — "`utility.file` is on the direct list" is part of the 2021 publication; it stays here as a step in the WE7-1 chain.
-* **WE7-5 / WE7-6 are submitted on their consequences**, never on "the endpoint is reachable without a login":
-  * WE7-5 = a module backend entry that the module's own `manifest.xml` never declared can be invoked anonymously, while the declared ones are still gated (differential shown in §2);
-  * WE7-6 = unlimited SMS / e-mail to an arbitrary recipient: the per-recipient quota is keyed on a caller-supplied `uniacid` (rotate it, quota resets) and the captcha gate — **on by default** — is switched off by the caller sending `need_checkcaptcha=1`.
-  * The `site/entry` action appears in the 2021 list as the *framework's own* entry action. The behaviour documented here is different: it is the per-module `direct` flag inside the module's own entry file (`web/source/site/entry.ctrl.php:27-50`), and it is still present in 2.9.13.
 
 ---
 
